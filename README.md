@@ -18,5 +18,5 @@ Un sistema de banco básico en el que se pueden realizar las siguientes operacio
 - Diego Uriel Esquivel Vasquez
 - Toribio Ruben Ibarra Lira
 
-##¿Algúna duda de la ejecución?
+## ¿Algúna duda de la ejecución?
 - Revisa la carpeta Diagramas UML para más información.
