@@ -15,8 +15,8 @@ Un sistema de banco básico en el que se pueden realizar las siguientes operacio
 
 ## Creado por
 - Daniel Plascencia Rodríguez
-- Diego Uriel Esquivel Vasquez
-- Toribio Ruben Ibarra Lira
+- Diego Uriel Esquivel Vásquez
+- Toribio Rubén Ibarra Lira
 
 ## ¿Algúna duda de la ejecución?
 - Revisa la carpeta Diagramas UML para más información.
