@@ -37,9 +37,6 @@ public class Registro extends javax.swing.JFrame {
         TxtApellido = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         Contraseña = new javax.swing.JLabel();
-        Registrarse = new javax.swing.JButton();
-        RegistroCuenta = new javax.swing.JButton();
-        jLabel3 = new javax.swing.JLabel();
         Cerrar = new javax.swing.JButton();
         Entrar = new javax.swing.JButton();
         TxtPassword = new javax.swing.JPasswordField();
@@ -65,15 +62,6 @@ public class Registro extends javax.swing.JFrame {
         Contraseña.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         Contraseña.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         Contraseña.setText("Contraseña*");
-
-        Registrarse.setText("Registrarse");
-        Registrarse.addActionListener(this::RegistrarseActionPerformed);
-
-        RegistroCuenta.setText("Olvide mi contraseña");
-        RegistroCuenta.addActionListener(this::RegistroCuentaActionPerformed);
-
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setText("¿No tiene cuenta?");
 
         Cerrar.setText("Cerrar");
         Cerrar.addActionListener(this::CerrarActionPerformed);
@@ -110,23 +98,13 @@ public class Registro extends javax.swing.JFrame {
                             .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addGap(41, 41, 41))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(Registrarse, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(310, 310, 310))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 233, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(264, 264, 264))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(TxtPassword, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 306, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(RegistroCuenta)
-                                .addGap(30, 30, 30)
-                                .addComponent(Entrar, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(229, 229, 229))))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(TxtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 306, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(Entrar, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(86, 86, 86)))
+                .addGap(229, 229, 229))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -145,15 +123,9 @@ public class Registro extends javax.swing.JFrame {
                 .addComponent(Contraseña, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(TxtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(26, 26, 26)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(RegistroCuenta)
-                    .addComponent(Entrar))
-                .addGap(20, 20, 20)
-                .addComponent(jLabel3)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(Registrarse)
-                .addGap(132, 132, 132)
+                .addGap(34, 34, 34)
+                .addComponent(Entrar)
+                .addGap(189, 189, 189)
                 .addComponent(Cerrar)
                 .addGap(22, 22, 22))
         );
@@ -164,10 +136,6 @@ public class Registro extends javax.swing.JFrame {
     private void TxtNombreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TxtNombreActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_TxtNombreActionPerformed
-
-    private void RegistroCuentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegistroCuentaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_RegistroCuentaActionPerformed
 
     private void TxtApellidoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TxtApellidoActionPerformed
         // TODO add your handling code here:
@@ -204,7 +172,10 @@ public class Registro extends javax.swing.JFrame {
             "Bienvenido Administrador (" + usuario.id + ")", "Acceso permitido",
             JOptionPane.INFORMATION_MESSAGE
         );
-        // Aquí abrirás más adelante la ventana del administrador
+
+        VentanaAdmin ventanaAdmin = new VentanaAdmin(usuario);
+        ventanaAdmin.setVisible(true);
+        this.dispose(); // Cierra la ventana de inicio de sesión
     } else {
         JOptionPane.showMessageDialog(
             this,
@@ -216,13 +187,6 @@ public class Registro extends javax.swing.JFrame {
         this.dispose(); // Cierra la ventana de inicio de sesión
     }
     }//GEN-LAST:event_EntrarActionPerformed
-
-    private void RegistrarseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegistrarseActionPerformed
-        Registrarse ventanaRegistrarse = new Registrarse();
-        ventanaRegistrarse.setLocationRelativeTo(null);
-        ventanaRegistrarse.setVisible(true);
-        this.dispose();
-    }//GEN-LAST:event_RegistrarseActionPerformed
     //Boton de cerrar
     private void CerrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CerrarActionPerformed
        int opcion = JOptionPane.showConfirmDialog(this, "Seguro que desea salir?", "Cerrar ventana", JOptionPane.YES_NO_OPTION,
@@ -263,13 +227,10 @@ public class Registro extends javax.swing.JFrame {
     private javax.swing.JLabel Contraseña;
     private javax.swing.JButton Entrar;
     private javax.swing.JLabel MsgNombre;
-    private javax.swing.JButton Registrarse;
-    private javax.swing.JButton RegistroCuenta;
     private javax.swing.JTextField TxtApellido;
     private javax.swing.JTextField TxtNombre;
     private javax.swing.JPasswordField TxtPassword;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     // End of variables declaration//GEN-END:variables
 }

@@ -13,6 +13,8 @@ import java.security.NoSuchAlgorithmException;
 //para la lista
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 
 public class controlador {
     
@@ -78,6 +80,80 @@ public class controlador {
         }
     }
 
+    // Comprueba que quien intenta registrar usuarios sea un administrador autenticado.
+private static boolean esAdministradorAutenticado(Usuario actor) {
+    if (actor == null || !actor.esAdmin()) {
+        return false;
+    }
+
+    for (Usuario u : usuarios) {
+        if (u == actor && u.esAdmin()) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Permite que un administrador registre nuevos usuarios.
+public static boolean registrarComoAdmin(
+        Usuario actor,
+        String nombre,
+        String apellido,
+        String contrasena,
+        String confirmarContrasena) {
+
+    if (!esAdministradorAutenticado(actor)) {
+        return false;
+    }
+
+    return registrarInterno(
+            nombre, apellido, contrasena, confirmarContrasena, 0.0);
+}
+
+// Método interno que realiza el registro.
+private static boolean registrarInterno(
+        String nombre,
+        String apellido,
+        String contrasena,
+        String confirmarContrasena,
+        double sueldo) {
+
+    if (nombre == null || apellido == null
+            || contrasena == null || confirmarContrasena == null) {
+        return false;
+    }
+
+    if (nombre.isBlank() || apellido.isBlank()
+            || contrasena.isBlank() || confirmarContrasena.isBlank()) {
+        return false;
+    }
+
+    if (!contrasena.equals(confirmarContrasena)
+            || sueldo < 0 || !Double.isFinite(sueldo)) {
+        return false;
+    }
+
+    if (existeUsuario(nombre, apellido)) {
+        return false;
+    }
+
+    String nuevoId = generarSiguienteId();
+    String hash = hashearContrasena(contrasena);
+
+    Usuario nuevo = new Usuario(
+            nuevoId, nombre, apellido, hash, "USUARIO", sueldo);
+
+    usuarios.add(nuevo);
+
+    if (!guardarUsuarios()) {
+        usuarios.remove(nuevo);
+        return false;
+    }
+
+    return true;
+}
+    
     // se asegura que el usuario ingrese los datos del documento para poder entrar
     public static boolean registrar(String nombre, String apellido, String contrasena, String confirmarContrasena, double sueldo) {
         if (nombre.isEmpty() || apellido.isEmpty() || contrasena.isEmpty() || confirmarContrasena.isEmpty()) {
@@ -129,8 +205,76 @@ public class controlador {
     }
     
     //guarda cambios realizados al documento (usualmente util al actualizar el sueldo)
-    public static void guardarCambios() {
-        guardarUsuarios();
+    public static boolean guardarCambios() {
+    return guardarUsuarios();
+}
+    
+    
+    
+    // Acredita un préstamo al cliente y lo registra en su historial.
+    public static synchronized boolean acreditarPrestamo(
+            String idCliente, double monto, String idSolicitud) {
+
+        if (idCliente == null || idCliente.isBlank()
+                || idSolicitud == null || idSolicitud.isBlank()
+                || !Double.isFinite(monto) || monto <= 0) {
+            return false;
+        }
+
+        for (Usuario u : usuarios) {
+
+            if (u.id.equalsIgnoreCase(idCliente)
+                    && !u.esAdmin()) {
+
+                double saldoAnterior = u.sueldo;
+                double nuevoSaldo = saldoAnterior + monto;
+
+                if (!Double.isFinite(nuevoSaldo)) {
+                    return false;
+                }
+
+                u.sueldo = nuevoSaldo;
+
+                if (!guardarCambios()) {
+                    u.sueldo = saldoAnterior;
+                    return false;
+                }
+
+                try {
+                    boolean registrado =
+                            HistorialMovimientos.registrarPrestamo(
+                                    u, idSolicitud, monto);
+
+                    if (!registrado) {
+                        System.err.println(
+                                "No se pudo registrar el préstamo en el historial.");
+                    }
+
+                } catch (IOException ex) {
+                    System.err.println(
+                            "Error al registrar el préstamo: "
+                            + ex.getMessage());
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    
+    
+    //Regresa los usuarios que no son admin (la usa el panel del administrador)
+    public static List<Usuario> listarClientes() {
+        List<Usuario> clientes = new ArrayList<>();
+        for (Usuario u : usuarios) {
+            if (!u.esAdmin()) {
+                clientes.add(u);
+            }
+        }
+        return clientes;
     }
     
     //Actualiza el ID si es que el usuario se registra exitosamente
@@ -168,67 +312,135 @@ public class controlador {
         }
     }
 
-    //Prirncipal metodo para guardar los usuarios en el archivo con todos sus datos y la contrasena encriptada
-    private static void guardarUsuarios() {
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(ARCHIVO_USUARIOS))) {
-            for (Usuario u : usuarios) {
-                bw.write(u.id + ";" + u.nombre + ";" + u.apellido + ";" + u.hashContrasena + ";" + u.rol + ";" + u.sueldo);
-                bw.newLine();
-            }
-        } catch (IOException ex) {
-            System.err.println("Hubo un error al guardar usuario " + ex.getMessage());
+
+private static boolean guardarUsuarios() {
+
+    File archivoTemporal =
+            new File(ARCHIVO_USUARIOS + ".tmp");
+
+    File archivoOriginal =
+            new File(ARCHIVO_USUARIOS);
+
+    try (BufferedWriter bw = new BufferedWriter(
+            new FileWriter(archivoTemporal))) {
+
+        for (Usuario u : usuarios) {
+            bw.write(u.id + ";"
+                    + u.nombre + ";"
+                    + u.apellido + ";"
+                    + u.hashContrasena + ";"
+                    + u.rol + ";"
+                    + u.sueldo);
+
+            bw.newLine();
         }
+
+    } catch (IOException ex) {
+
+        System.err.println(
+                "Error al escribir usuarios: "
+                + ex.getMessage());
+
+        return false;
     }
 
-    //Carga a los usuarios desde el archivo
+    try {
+        Files.move(
+                archivoTemporal.toPath(),
+                archivoOriginal.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE);
+
+    } catch (java.nio.file.AtomicMoveNotSupportedException ex) {
+
+        try {
+            Files.move(
+                    archivoTemporal.toPath(),
+                    archivoOriginal.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING);
+
+        } catch (IOException error) {
+            System.err.println(
+                    "Error al reemplazar usuarios.csv: "
+                    + error.getMessage());
+
+            return false;
+        }
+
+    } catch (IOException ex) {
+
+        System.err.println(
+                "Error al guardar usuarios.csv: "
+                + ex.getMessage());
+
+        return false;
+    }
+
+    return true;
+}
+
+    
+    // Carga los usuarios guardados en el archivo CSV
     private static void cargarUsuarios() {
         File archivo = new File(ARCHIVO_USUARIOS);
+
         if (!archivo.exists()) {
             return;
         }
 
-        usuarios.clear();
-        contadorId = 1;
+        try (BufferedReader br = new BufferedReader(
+                new FileReader(archivo))) {
 
-        //conjuntos de trys que se aseguran de que los datos del usuario se cargen correctamente desde el archivo
-        try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
             String linea;
+
             while ((linea = br.readLine()) != null) {
+
                 if (linea.trim().isEmpty()) {
                     continue;
                 }
+
                 String[] partes = linea.split(";", -1);
-                if (partes.length == 6) {
+
+                if (partes.length != 6) {
+                    continue;
+                }
+
+                try {
                     String id = partes[0].trim();
                     String nombre = partes[1].trim();
                     String apellido = partes[2].trim();
-                    String hashGuardado = partes[3].trim();
+                    String hash = partes[3].trim();
                     String rol = partes[4].trim();
-                    double sueldo = 0.0;
-                    try {
-                        sueldo = Double.parseDouble(partes[5].trim());
-                    } catch (NumberFormatException ignored) {
+                    double sueldo = Double.parseDouble(
+                            partes[5].trim());
+
+                    if (id.isEmpty()
+                            || nombre.isEmpty()
+                            || apellido.isEmpty()
+                            || hash.isEmpty()
+                            || rol.isEmpty()
+                            || !Double.isFinite(sueldo)
+                            || sueldo < 0) {
+                        continue;
                     }
 
-                    usuarios.add(new Usuario(id, nombre, apellido, hashGuardado, rol, sueldo));
-                    actualizarContador(id);
-                } else if (partes.length == 5) {
-                    String id = partes[0].trim();
                     usuarios.add(new Usuario(
-                            id,
-                            partes[1].trim(),
-                            partes[2].trim(),
-                            partes[3].trim(),
-                            partes[4].trim(),
-                            0.0
-                    ));
+                            id, nombre, apellido, hash, rol, sueldo));
+
                     actualizarContador(id);
+
+                } catch (NumberFormatException ex) {
+                    System.err.println(
+                            "Se omitió un usuario con sueldo inválido.");
                 }
             }
+
         } catch (IOException ex) {
-            System.err.println("Error al cargar usuarios: " + ex.getMessage());
+            System.err.println(
+                    "Error al cargar usuarios: " + ex.getMessage());
         }
     }
+
 
     //Actualiza el contador ID
     private static void actualizarContador(String id) {

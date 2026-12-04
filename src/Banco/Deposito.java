@@ -118,8 +118,9 @@ public class Deposito extends javax.swing.JFrame {
         String Monto = DepositoUsuario.getText().trim();
         if (Monto.isEmpty()){
             JOptionPane.showMessageDialog(this, "El campo esta vacio", "Valor no valido", JOptionPane.WARNING_MESSAGE);
+            return;
         }
-        
+
         double Valor;
         try{
             Valor = Double.parseDouble(Monto);
@@ -135,6 +136,7 @@ public class Deposito extends javax.swing.JFrame {
         
         usuarioActual.sueldo += Valor;
         controlador.guardarCambios();
+        HistorialMovimientos.registrar(usuarioActual, "DEPOSITO", Valor);
         mostrarSaldo();
         DepositoUsuario.setText("");
         

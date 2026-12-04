@@ -131,6 +131,7 @@ public class VentanaRetiro extends javax.swing.JFrame {
         }
         usuarioActual.sueldo -= Valor;
         controlador.guardarCambios();
+        HistorialMovimientos.registrar(usuarioActual, "RETIRO", Valor);
         DatosUsuario();
         Retiro.setText("");
         

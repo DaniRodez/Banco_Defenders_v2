@@ -3,6 +3,8 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package vista;
+import controlador.ControladorAmortizacion;
+
 import Amortizacion.MotorAmortizacion;
 import Amortizacion.TablaAmortizacion;
 import Amortizacion.CuotaAmortizacion;
@@ -12,11 +14,18 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+
+import Banco.SolicitudesPrestamo;
+import java.io.IOException;
 /**
  *
  * @author Diego Esquivel
  */
-public class PanelAmortizacion extends javax.swing.JPanel {
+public class PanelAmortizacion extends javax.swing.JPanel {    
+    private final ControladorAmortizacion controlador =
+        new ControladorAmortizacion();
+    
+    private Banco.controlador.Usuario usuarioActual;
 
     /**
      * Creates new form PanelAmortizacion
@@ -24,6 +33,10 @@ public class PanelAmortizacion extends javax.swing.JPanel {
     public PanelAmortizacion() {
         initComponents();
     }
+    public PanelAmortizacion(Banco.controlador.Usuario usuario) {
+    initComponents();
+    this.usuarioActual = usuario;
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -49,6 +62,7 @@ public class PanelAmortizacion extends javax.swing.JPanel {
         lblTotalPagado = new javax.swing.JLabel();
         scrollAmortizacion = new javax.swing.JScrollPane();
         tblAmortizacion = new javax.swing.JTable();
+        btnSolicitar = new javax.swing.JButton();
 
         jLabel1.setFont(new java.awt.Font("Arial", 1, 22)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(0, 0, 204));
@@ -67,6 +81,7 @@ public class PanelAmortizacion extends javax.swing.JPanel {
         btnCalcular.addActionListener(this::btnCalcularActionPerformed);
 
         btnLimpiar.setText("Limpiar");
+        btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
 
         lblTituloMensualidad.setText("Mensualidad:");
 
@@ -93,6 +108,9 @@ public class PanelAmortizacion extends javax.swing.JPanel {
         ));
         scrollAmortizacion.setViewportView(tblAmortizacion);
 
+        btnSolicitar.setText("Solicitar Préstamo");
+        btnSolicitar.addActionListener(this::btnSolicitarActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -103,19 +121,27 @@ public class PanelAmortizacion extends javax.swing.JPanel {
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(6, 6, 6)
-                                .addComponent(txtMonto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(jLabel1)
-                            .addComponent(lblPlazo)
-                            .addComponent(lblMonto)
-                            .addComponent(cmbPlazo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lblPlazo)
+                                    .addComponent(cmbPlazo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(164, 164, 164)
+                                .addComponent(btnSolicitar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel1)
+                                    .addComponent(lblMonto)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addGap(6, 6, 6)
+                                        .addComponent(txtMonto, javax.swing.GroupLayout.PREFERRED_SIZE, 199, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addGap(0, 0, Short.MAX_VALUE)))
+                        .addContainerGap())
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(btnCalcular, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGap(18, 18, 18)
                         .addComponent(btnLimpiar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(scrollAmortizacion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(lblTituloMensualidad)
@@ -127,9 +153,8 @@ public class PanelAmortizacion extends javax.swing.JPanel {
                                 .addGap(39, 39, 39)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(lblTotalIntereses)
-                                    .addComponent(lblTotalPagado)))
-                            .addComponent(scrollAmortizacion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(0, 31, Short.MAX_VALUE))))
+                                    .addComponent(lblTotalPagado))))
+                        .addGap(0, 25, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -140,10 +165,13 @@ public class PanelAmortizacion extends javax.swing.JPanel {
                 .addComponent(lblMonto)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(txtMonto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(50, 50, 50)
-                .addComponent(lblPlazo)
-                .addGap(18, 18, 18)
-                .addComponent(cmbPlazo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(43, 43, 43)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblPlazo)
+                        .addGap(18, 18, 18)
+                        .addComponent(cmbPlazo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnSolicitar, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(btnLimpiar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -176,99 +204,175 @@ public class PanelAmortizacion extends javax.swing.JPanel {
 
     private void btnCalcularActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCalcularActionPerformed
         // TODO add your handling code here:
-        
-try {
-    // Obtener el monto ingresado
-    String textoMonto = txtMonto.getText().trim();
+         try {
+        // Obtener el monto ingresado
+        String textoMonto = txtMonto.getText().trim();
 
-    if (textoMonto.isEmpty()) {
-        JOptionPane.showMessageDialog(this,
-                "Ingresa el monto del prestamo.");
-        return;
-    }
-
-    BigDecimal monto = new BigDecimal(
-            textoMonto.replace(",", ""));
-
-    // Obtener el plazo seleccionado
-    String seleccion = cmbPlazo.getSelectedItem().toString();
-    int plazo = Integer.parseInt(
-            seleccion.split(" ")[0]);
-
-    // Crear el motor y calcular la tabla
-    MotorAmortizacion motor = new MotorAmortizacion();
-
-    TablaAmortizacion tabla =
-            motor.calcularTabla(monto, plazo);
-
-    // Formato de cantidades
-    DecimalFormat formato =
-            new DecimalFormat("#,##0.00");
-
-    // Mostrar resumen financiero
-    lblMensualidad.setText(
-            "$" + formato.format(
-                    tabla.getCuotaMensual()));
-
-    lblInteresesTotal.setText(
-            "$" + formato.format(
-                    tabla.getTotalIntereses()));
-
-    lblTotalPagado.setText(
-            "$" + formato.format(
-                    tabla.getTotalPagado()));
-
-    // Crear modelo de la tabla
-    DefaultTableModel modelo = new DefaultTableModel(
-            new Object[]{
-                "Numero",
-                "Saldo inicial",
-                "Mensualidad",
-                "Capital",
-                "Interes",
-                "Saldo pendiente"
-            }, 0) {
-
-        @Override
-        public boolean isCellEditable(int fila, int columna) {
-            return false;
+        if (textoMonto.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingresa el monto del prestamo.");
+            return;
         }
-    };
 
-    // Agregar las cuotas
-    for (CuotaAmortizacion cuota : tabla.getCuotas()) {
+        BigDecimal monto = new BigDecimal(
+                textoMonto.replace(",", ""));
 
-        modelo.addRow(new Object[]{
-            cuota.getNumero(),
-            "$" + formato.format(cuota.getSaldoInicial()),
-            "$" + formato.format(cuota.getMensualidad()),
-            "$" + formato.format(cuota.getCapital()),
-            "$" + formato.format(cuota.getInteres()),
-            "$" + formato.format(cuota.getSaldoPendiente())
-        });
+        // Obtener el plazo seleccionado
+        String seleccion = cmbPlazo.getSelectedItem().toString();
+        int plazo = Integer.parseInt(
+                seleccion.split(" ")[0]);
+
+        // Solicitar el cálculo al controlador
+        TablaAmortizacion tabla =
+                controlador.calcularAmortizacion(monto, plazo);
+
+        // Formato de cantidades
+        DecimalFormat formato =
+                new DecimalFormat("#,##0.00");
+
+        // Mostrar resumen financiero
+        lblMensualidad.setText(
+                "$" + formato.format(tabla.getCuotaMensual()));
+
+        lblInteresesTotal.setText(
+                "$" + formato.format(tabla.getTotalIntereses()));
+
+        lblTotalPagado.setText(
+                "$" + formato.format(tabla.getTotalPagado()));
+
+        // Crear modelo de la tabla
+        DefaultTableModel modelo = new DefaultTableModel(
+                new Object[]{
+                    "Numero",
+                    "Saldo inicial",
+                    "Mensualidad",
+                    "Capital",
+                    "Interes",
+                    "Saldo pendiente"
+                }, 0) {
+
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+
+        // Agregar las cuotas
+        for (CuotaAmortizacion cuota : tabla.getCuotas()) {
+            modelo.addRow(new Object[]{
+                cuota.getNumero(),
+                "$" + formato.format(cuota.getSaldoInicial()),
+                "$" + formato.format(cuota.getMensualidad()),
+                "$" + formato.format(cuota.getCapital()),
+                "$" + formato.format(cuota.getInteres()),
+                "$" + formato.format(cuota.getSaldoPendiente())
+            });
+        }
+
+        // Mostrar tabla
+        tblAmortizacion.setModel(modelo);
+
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(this,
+                "Ingresa un monto numerico valido.");
+
+    } catch (IllegalArgumentException e) {
+        JOptionPane.showMessageDialog(this,
+                e.getMessage());
     }
-
-    // Mostrar tabla
-    tblAmortizacion.setModel(modelo);
-
-} catch (NumberFormatException e) {
-
-    JOptionPane.showMessageDialog(this,
-            "Ingresa un monto numerico valido.");
-
-} catch (IllegalArgumentException e) {
-
-    JOptionPane.showMessageDialog(this,
-            e.getMessage());
-
-}
 
     }//GEN-LAST:event_btnCalcularActionPerformed
+
+    private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
+        // TODO add your handling code here:
+        txtMonto.setText("");
+cmbPlazo.setSelectedIndex(0);
+
+lblMensualidad.setText("$0.00");
+lblInteresesTotal.setText("$0.00");
+lblTotalPagado.setText("$0.00");
+
+tblAmortizacion.setModel(new DefaultTableModel(
+    new Object[]{
+        "Numero",
+        "Saldo inicial",
+        "Mensualidad",
+        "Capital",
+        "Interes",
+        "Saldo pendiente"
+    }, 0
+));
+
+txtMonto.requestFocusInWindow();
+    }//GEN-LAST:event_btnLimpiarActionPerformed
+
+    private void btnSolicitarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSolicitarActionPerformed
+        // TODO add your handling code here:
+         try {
+        // Verificar que exista un usuario identificado
+        if (usuarioActual == null) {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo identificar al cliente.");
+            return;
+        }
+
+        // Obtener y validar el monto
+        String textoMonto = txtMonto.getText().trim();
+
+        if (textoMonto.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Ingresa el monto del préstamo.");
+            return;
+        }
+
+        BigDecimal monto = new BigDecimal(
+                textoMonto.replace(",", ""));
+
+        // Obtener el plazo seleccionado
+        String seleccion =
+                cmbPlazo.getSelectedItem().toString();
+
+        int plazo = Integer.parseInt(
+                seleccion.split(" ")[0]);
+
+        // Calcular nuevamente para guardar datos actualizados
+        TablaAmortizacion tabla =
+                controlador.calcularAmortizacion(monto, plazo);
+
+        // Guardar solicitud pendiente
+        SolicitudesPrestamo.guardarSolicitud(
+                usuarioActual,
+                monto,
+                plazo,
+                tabla.getCuotaMensual(),
+                tabla.getTotalIntereses(),
+                tabla.getTotalPagado()
+        );
+
+        JOptionPane.showMessageDialog(this,
+                "Tu solicitud de préstamo se registró correctamente.\n"
+                + "Estado: PENDIENTE DE AUTORIZACIÓN");
+
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(this,
+                "Ingresa un monto numérico válido.");
+
+    } catch (IllegalArgumentException e) {
+        JOptionPane.showMessageDialog(this,
+                e.getMessage());
+
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(this,
+                "No se pudo guardar la solicitud: "
+                + e.getMessage());
+    }
+    }//GEN-LAST:event_btnSolicitarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCalcular;
     private javax.swing.JButton btnLimpiar;
+    private javax.swing.JButton btnSolicitar;
     private javax.swing.JComboBox<String> cmbPlazo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel lblInteresesTotal;

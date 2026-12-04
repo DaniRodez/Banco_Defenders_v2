@@ -13,14 +13,20 @@ import javax.swing.JOptionPane;
 public class Registrarse extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Registrarse.class.getName());
-
+    private controlador.Usuario administrador;
     /**
      * Creates new form Registrarse
      */
-    public Registrarse() {
-        initComponents();
-    }
+   public Registrarse() {
+    initComponents();
+    setLocationRelativeTo(null);
+}
 
+public Registrarse(controlador.Usuario administrador) {
+    initComponents();
+    this.administrador = administrador;
+    setLocationRelativeTo(null);
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -110,39 +116,75 @@ public class Registrarse extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void RegistraseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegistraseActionPerformed
+   
     String nombre = txtNombre.getText().trim();
     String apellido = txtApellido.getText().trim();
     String contrasena = new String(txtContrasena.getPassword()).trim();
     String confirmar = new String(txtConfirmar.getPassword()).trim();
-    
-    if (nombre.isEmpty() || apellido.isEmpty() || contrasena.isEmpty() || confirmar.isEmpty()){
-        JOptionPane.showMessageDialog(this, "Los campos estan vacios", "Campos incompletos", JOptionPane.WARNING_MESSAGE);
-        }
-    
-    if (!contrasena.equals(confirmar)){
-        JOptionPane.showMessageDialog(this, "Las contraseñas no coinciden", "Contraseñas incorrectas", JOptionPane.WARNING_MESSAGE);
-        }
-    
-    if (controlador.existeUsuario(nombre, apellido)){
-        JOptionPane.showMessageDialog(this, "El usuario ingresado ya esta registrado", "Usuario ya existente", JOptionPane.WARNING_MESSAGE);
-        }
-    
-    boolean registrado = controlador.registrar(nombre, apellido, contrasena, confirmar);
-        if (registrado) {
-            JOptionPane.showMessageDialog(this, "El usuario a sido registrado.","Registro exitoso",JOptionPane.INFORMATION_MESSAGE);
-        }
+
+    if (nombre.isEmpty() || apellido.isEmpty()
+            || contrasena.isEmpty() || confirmar.isEmpty()) {
+        JOptionPane.showMessageDialog(
+                this, "Los campos están vacíos",
+                "Campos incompletos", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    if (!contrasena.equals(confirmar)) {
+        JOptionPane.showMessageDialog(
+                this, "Las contraseñas no coinciden",
+                "Contraseñas incorrectas", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    if (controlador.existeUsuario(nombre, apellido)) {
+        JOptionPane.showMessageDialog(
+                this, "El usuario ingresado ya está registrado",
+                "Usuario ya existente", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    boolean registrado;
+
+    if (administrador != null) {
+        registrado = controlador.registrarComoAdmin(
+                administrador, nombre, apellido,
+                contrasena, confirmar);
+    } else {
+        registrado = controlador.registrar(
+                nombre, apellido, contrasena, confirmar);
+    }
+
+    if (registrado) {
+        JOptionPane.showMessageDialog(
+                this, "El usuario ha sido registrado.",
+                "Registro exitoso", JOptionPane.INFORMATION_MESSAGE);
+
+        this.dispose();
+    } else {
+        JOptionPane.showMessageDialog(
+                this, "No se pudo registrar el usuario.",
+                "Error de registro", JOptionPane.ERROR_MESSAGE);
+    }
+
     }//GEN-LAST:event_RegistraseActionPerformed
 
     private void VolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_VolverActionPerformed
         volverRegistro();
     }//GEN-LAST:event_VolverActionPerformed
     
-private void volverRegistro(){
+    private void volverRegistro() {
+    if (administrador != null) {
+        Admin ventanaAdmin = new Admin(administrador);
+ventanaAdmin.setVisible(true);
+    } else {
         Registro login = new Registro();
         login.setLocationRelativeTo(null);
         login.setVisible(true);
-        this.dispose();
-        }
+    }
+
+    this.dispose();
+}
     /**
      * @param args the command line arguments
      */

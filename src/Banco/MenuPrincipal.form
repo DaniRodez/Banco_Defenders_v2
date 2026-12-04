@@ -51,6 +51,7 @@
                   <Component id="Prestamo" pref="354" max="32767" attributes="0"/>
                   <Component id="Retirar" max="32767" attributes="0"/>
                   <Component id="Depositar" max="32767" attributes="0"/>
+                  <Component id="PagarPrestamo" max="32767" attributes="0"/>
               </Group>
               <EmptySpace max="32767" attributes="0"/>
           </Group>
@@ -75,10 +76,12 @@
               <EmptySpace max="-2" attributes="0"/>
               <Component id="Prestamo" min="-2" pref="31" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
+              <Component id="PagarPrestamo" min="-2" pref="35" max="-2" attributes="0"/>
+              <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Component id="Historial" min="-2" pref="32" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
               <Component id="CerrarSesion" min="-2" pref="34" max="-2" attributes="0"/>
-              <EmptySpace pref="212" max="32767" attributes="0"/>
+              <EmptySpace pref="165" max="32767" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -140,6 +143,9 @@
       <Properties>
         <Property name="text" type="java.lang.String" value="Opciones de prestamo"/>
       </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="PrestamoActionPerformed"/>
+      </Events>
     </Component>
     <Component class="javax.swing.JButton" name="Historial">
       <Properties>
@@ -152,6 +158,14 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="CerrarSesionActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="PagarPrestamo">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Pagar pr&#xe9;stamo"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="PagarPrestamoActionPerformed"/>
       </Events>
     </Component>
   </SubComponents>

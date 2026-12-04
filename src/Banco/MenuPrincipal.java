@@ -16,6 +16,14 @@ public class MenuPrincipal extends javax.swing.JFrame {
     public MenuPrincipal() {
         initComponents();
         this.setLocationRelativeTo(null);
+
+        // Boton Historial: muestra los movimientos del usuario
+        Historial.addActionListener(evt -> {
+            if (usuarioActual != null) {
+                new VentanaHistorial(this, usuarioActual.id,
+                        usuarioActual.nombre + " " + usuarioActual.apellido).setVisible(true);
+            }
+        });
     }
     
     public MenuPrincipal(controlador.Usuario usuario){
@@ -34,6 +42,11 @@ public class MenuPrincipal extends javax.swing.JFrame {
         SaldoUsuario.setText(String.format("Sueldo actual: $%.2f", usuarioActual.sueldo));
         
     }
+    
+    // Actualiza el saldo visible después de un pago.
+public void actualizarSaldo() {
+    DatosUsuario();
+}
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -47,6 +60,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
         Prestamo = new javax.swing.JButton();
         Historial = new javax.swing.JButton();
         CerrarSesion = new javax.swing.JButton();
+        PagarPrestamo = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -73,11 +87,15 @@ public class MenuPrincipal extends javax.swing.JFrame {
         Retirar.addActionListener(this::RetirarActionPerformed);
 
         Prestamo.setText("Opciones de prestamo");
+        Prestamo.addActionListener(this::PrestamoActionPerformed);
 
         Historial.setText("Historial");
 
         CerrarSesion.setText("Cerrar sesion");
         CerrarSesion.addActionListener(this::CerrarSesionActionPerformed);
+
+        PagarPrestamo.setText("Pagar préstamo");
+        PagarPrestamo.addActionListener(this::PagarPrestamoActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -105,7 +123,8 @@ public class MenuPrincipal extends javax.swing.JFrame {
                     .addComponent(Historial, javax.swing.GroupLayout.DEFAULT_SIZE, 354, Short.MAX_VALUE)
                     .addComponent(Prestamo, javax.swing.GroupLayout.DEFAULT_SIZE, 354, Short.MAX_VALUE)
                     .addComponent(Retirar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(Depositar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(Depositar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(PagarPrestamo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -126,10 +145,12 @@ public class MenuPrincipal extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(Prestamo, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(PagarPrestamo, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(Historial, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(CerrarSesion, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(212, Short.MAX_VALUE))
+                .addContainerGap(165, Short.MAX_VALUE))
         );
 
         pack();
@@ -162,6 +183,32 @@ public class MenuPrincipal extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_CerrarSesionActionPerformed
 
+    private void PrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PrestamoActionPerformed
+        // TODO add your handling code here                                        
+    javax.swing.JFrame ventana = new javax.swing.JFrame(
+            "Simulador de préstamos - BancoDefenders");
+
+    ventana.setDefaultCloseOperation(
+            javax.swing.JFrame.DISPOSE_ON_CLOSE);
+
+   ventana.setContentPane(
+        new vista.PanelAmortizacion(usuarioActual));
+
+    ventana.pack();
+    ventana.setLocationRelativeTo(this);
+    ventana.setVisible(true);
+    }//GEN-LAST:event_PrestamoActionPerformed
+
+    private void PagarPrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PagarPrestamoActionPerformed
+        // TODO add your handling code here:
+ if (usuarioActual != null) {
+        VentanaPagosPrestamo ventana =
+                new VentanaPagosPrestamo(usuarioActual, this);
+
+        ventana.setVisible(true);
+    }
+    }//GEN-LAST:event_PagarPrestamoActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -193,6 +240,7 @@ public class MenuPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton Historial;
     private javax.swing.JLabel IDUsuario;
     private javax.swing.JLabel NombreUsuario;
+    private javax.swing.JButton PagarPrestamo;
     private javax.swing.JButton Prestamo;
     private javax.swing.JButton Retirar;
     private javax.swing.JLabel SaldoUsuario;
