@@ -4,7 +4,6 @@ Vamos a por la v2.
 
 ## Descripción
 Un sistema de banco básico en el que se pueden realizar las siguientes operaciones:
-- Transferencias
 - Retiros
 - Depósitos
 - Solicitud de préstamos
